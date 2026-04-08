@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>記帳試算表連動系統</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Google 試算表記帳系統</p>
+        <h1>記帳、分類、月報表一次完成</h1>
+        <p class="hero-copy">
+          登入後可直接把每日帳務寫入你的 Google 試算表，並自動統計每月收入、支出、投資與儲蓄。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="btnAuth" class="btn btn-primary">登入 Google</button>
+        <button id="btnRefresh" class="btn btn-secondary" disabled>重新整理資料</button>
+        <button id="btnSignOut" class="btn btn-ghost" disabled>清除授權</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card status-card">
+        <div class="card-header">
+          <h2>連線狀態</h2>
+          <span id="authBadge" class="badge badge-warn">未登入</span>
+        </div>
+        <div class="status-list">
+          <div><span>Client ID</span><strong id="clientIdText">尚未設定</strong></div>
+          <div><span>試算表 ID</span><strong id="sheetIdText">尚未設定</strong></div>
+          <div><span>資料來源</span><strong>欄位表／記帳紀錄</strong></div>
+        </div>
+        <p id="statusMsg" class="muted">請先填入設定並登入。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>新增帳務</h2>
+          <span class="badge">寫入記帳紀錄</span>
+        </div>
+
+        <form id="entryForm" class="form-grid">
+          <label>
+            日期
+            <input id="entryDate" type="date" required />
+          </label>
+
+          <label>
+            大分類
+            <select id="mainCategory" required></select>
+          </label>
+
+          <label>
+            小分類
+            <select id="subCategory" required></select>
+          </label>
+
+          <label>
+            支付方式
+            <select id="paymentMethod" required></select>
+          </label>
+
+          <label>
+            金額
+            <input id="amount" type="number" min="0" step="1" placeholder="請輸入金額" required />
+          </label>
+
+          <label>
+            備註
+            <input id="note" type="text" placeholder="例如：月薪、午餐、定期定額" />
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSave" disabled>儲存到試算表</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>欄位表</h2>
+          <span class="badge">從試算表讀取</span>
+        </div>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>大分類</th>
+                <th>小分類</th>
+                <th>支付方式</th>
+              </tr>
+            </thead>
+            <tbody id="fieldTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card summary-card">
+        <div class="card-header">
+          <h2>月報表</h2>
+          <div class="month-controls">
+            <input id="monthFilter" type="month" />
+            <span class="badge" id="monthLabel">--</span>
+          </div>
+        </div>
+        <div id="summaryGrid" class="summary-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>分類占比</h2>
+          <span class="badge">依本月彙總</span>
+        </div>
+        <div id="categoryBreakdown" class="breakdown"></div>
+      </section>
+
+      <section class="card full-width">
+        <div class="card-header">
+          <h2>本月紀錄</h2>
+          <span class="badge">最新 50 筆</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>日期</th>
+                <th>大分類</th>
+                <th>小分類</th>
+                <th>金額</th>
+                <th>支付方式</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
